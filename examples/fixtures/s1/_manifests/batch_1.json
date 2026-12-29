@@ -1,0 +1,12 @@
+{
+  "source": "s1",
+  "batch_id": "batch_1",
+  "batch_version": 1,
+  "complete": true,
+  "files": [
+    {
+      "path": "data/example_batch_1.parquet",
+      "size_bytes": 1544
+    }
+  ]
+}

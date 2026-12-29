@@ -1,0 +1,135 @@
+# Required placeholders deliberately prevent accidental deployment.
+environment: dev
+timezone: Australia/Sydney
+delivery:
+  contract_confirmed: false # Confirm completed immutable files and exact cross-source batch IDs.
+  use_managed_file_events: true # Existing external locations must have file events enabled.
+  settle_seconds: 60 # Additional check, not proof of complete multi-file delivery.
+  enable_file_events_on_create: false # Opt in only after required Azure queue/event RBAC is provisioned.
+workspace:
+  host: "https://<DEV_WORKSPACE_HOST>"
+  # Private to the deployment identity; the bundle gives the runtime identity CAN_RUN only.
+  root_path: "/Workspace/Users/<DEV_DEPLOYMENT_APPLICATION_ID>/file_ingestion/dev"
+auth:
+  mode: azure-cli # Existing GitHub -> Azure OIDC service principal; github-oidc also supported with Databricks federation.
+  tenant_id: "<AZURE_TENANT_ID>"
+  subscription_id: "<AZURE_SUBSCRIPTION_ID>"
+  deployment_client_id: "<DEV_DEPLOYMENT_APPLICATION_ID>" # Existing service principal linked to GitHub OIDC.
+  runtime_client_id: "<DEV_RUNTIME_APPLICATION_ID>" # Must be unique to this environment and never used to deploy.
+azure:
+  access_connector_id: "<DEV_ACCESS_CONNECTOR_RESOURCE_ID>"
+  managed_identity_id: null # Set the full Azure resource ID for a user-assigned identity.
+unity_catalog:
+  catalog: "<DEV_CATALOG>"
+  bronze: bronze
+  silver: silver
+  gold: gold
+  control: ingestion_control
+  views: reporting
+  staging_volume: admitted_files
+  storage_credential: dev_ingestion_credential
+  managed_storage_root: null # Optional assertion of the existing catalog storage root; never created/changed.
+  external_locations:
+    - name: dev_ingestion_landing
+      file_events_required: true
+      url: "abfss://<CONTAINER>@<ACCOUNT>.dfs.core.windows.net/landing/dev"
+      read_only: true
+    - name: dev_ingestion_staging
+      url: "abfss://<CONTAINER>@<ACCOUNT>.dfs.core.windows.net/admitted/dev"
+      read_only: false
+  staging_url: "abfss://<CONTAINER>@<ACCOUNT>.dfs.core.windows.net/admitted/dev"
+permissions:
+  operator_group: "<DEV_OPERATOR_GROUP>"
+  reader_group: "<DEV_READER_GROUP>"
+operations:
+  timeout_seconds: 7200
+  max_retries: 2
+  readiness_timeout_minutes: 120
+  failure_emails: ["<FAILURE_NOTIFICATION_EMAIL>"]
+  views_job_name: dev_ingestion_deploy_views
+  health_job_name: dev_ingestion_health
+  health_cron: "0 0 * * * ?" # Health checks only, not timed ingestion.
+  health_pause_status: UNPAUSED
+  bootstrap_warehouse_id: "<DEV_SERVERLESS_SQL_WAREHOUSE_ID>"
+  max_pending_files: 1000 # Pending metadata only; history stays in Delta, not driver memory.
+  tombstone_gc_seconds: 1209600 # Confirm this exceeds the maximum late/replay horizon.
+source_paths:
+  s1: "abfss://<CONTAINER>@<ACCOUNT>.dfs.core.windows.net/landing/dev/s1"
+  s2: "abfss://<CONTAINER>@<ACCOUNT>.dfs.core.windows.net/landing/dev/s2"
+  s3: "abfss://<CONTAINER>@<ACCOUNT>.dfs.core.windows.net/landing/dev/s3"
+  s4: "abfss://<CONTAINER>@<ACCOUNT>.dfs.core.windows.net/landing/dev/combined/s4"
+  s5: "abfss://<CONTAINER>@<ACCOUNT>.dfs.core.windows.net/landing/dev/combined/s5"
+  s6: "abfss://<CONTAINER>@<ACCOUNT>.dfs.core.windows.net/landing/dev/s6"
+processing_groups:
+  - id: s1
+    job_name: dev_ingest_s1
+    pipeline_name: dev_pipeline_s1
+    sources: [s1]
+    readiness_policy: all_members_ready
+    validation_assertions: ["<INTEGRATION_SQL_ASSERTION_RETURNING_ONE_BOOLEAN>"]
+    gold_enabled: false
+    trigger:
+      url: "abfss://<CONTAINER>@<ACCOUNT>.dfs.core.windows.net/landing/dev/s1/"
+      pause_status: PAUSED
+      min_time_between_triggers_seconds: 60
+      wait_after_last_change_seconds: 60
+  - id: s2
+    job_name: dev_ingest_s2
+    pipeline_name: dev_pipeline_s2
+    sources: [s2]
+    readiness_policy: all_members_ready
+    validation_assertions: ["<INTEGRATION_SQL_ASSERTION_RETURNING_ONE_BOOLEAN>"]
+    gold_enabled: false
+    trigger:
+      url: "abfss://<CONTAINER>@<ACCOUNT>.dfs.core.windows.net/landing/dev/s2/"
+      pause_status: PAUSED
+      min_time_between_triggers_seconds: 60
+      wait_after_last_change_seconds: 60
+  - id: s3
+    job_name: dev_ingest_s3
+    pipeline_name: dev_pipeline_s3
+    sources: [s3]
+    readiness_policy: all_members_ready
+    validation_assertions: ["<INTEGRATION_SQL_ASSERTION_RETURNING_ONE_BOOLEAN>"]
+    gold_enabled: false
+    trigger:
+      url: "abfss://<CONTAINER>@<ACCOUNT>.dfs.core.windows.net/landing/dev/s3/"
+      pause_status: PAUSED
+      min_time_between_triggers_seconds: 60
+      wait_after_last_change_seconds: 60
+  - id: combined
+    job_name: dev_ingest_combined
+    pipeline_name: dev_pipeline_combined
+    sources: [s4, s5] # Extend this list and gold.joins to add further members.
+    readiness_policy: all_members_ready
+    validation_assertions: ["<INTEGRATION_SQL_ASSERTION_RETURNING_ONE_BOOLEAN>"]
+    gold_enabled: true
+    gold:
+      table: combined_gold
+      base_source: s4
+      joins:
+        - source: s5
+          how: inner
+          condition: "<GOLD_JOIN_SQL_USING_s4_AND_s5_ALIASES>"
+          relationship: many_to_one
+          right_unique_keys: ["<S5_JOIN_KEY>"]
+          left_unique_keys: [] # Mandatory for one_to_one.
+      select: ["<EXPLICIT_GOLD_SELECT_EXPRESSIONS>"]
+      expectations: {}
+    trigger:
+      url: "abfss://<CONTAINER>@<ACCOUNT>.dfs.core.windows.net/landing/dev/combined/"
+      pause_status: PAUSED
+      min_time_between_triggers_seconds: 60
+      wait_after_last_change_seconds: 60
+  - id: s6
+    job_name: dev_ingest_s6
+    pipeline_name: dev_pipeline_s6
+    sources: [s6]
+    readiness_policy: all_members_ready
+    validation_assertions: ["<INTEGRATION_SQL_ASSERTION_RETURNING_ONE_BOOLEAN>"]
+    gold_enabled: false
+    trigger:
+      url: "abfss://<CONTAINER>@<ACCOUNT>.dfs.core.windows.net/landing/dev/s6/"
+      pause_status: PAUSED
+      min_time_between_triggers_seconds: 60
+      wait_after_last_change_seconds: 60

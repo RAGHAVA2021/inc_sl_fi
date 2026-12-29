@@ -1,0 +1,37 @@
+# Separate dev/prod infrastructure, generated from the same workflow definition.
+# Enable only after filling IDs and approving each managed identity's permissions.
+enabled: false
+apps:
+  dev:
+    subscription_id: "<DEV_AZURE_SUBSCRIPTION_ID>"
+    resource_group: "<DEV_NOTIFICATION_RESOURCE_GROUP>"
+    location: australiaeast
+    logic_app_name: dev-ingestion-status-notifications
+    sender_mailbox: "<DEV_SENDER_MAILBOX>"
+    entra_security_group_name: "<DEV_ENTRA_SECURITY_GROUP_NAME>"
+    key_vault_name: "<EXISTING_DEV_KEY_VAULT_NAME>"
+    callback_secret_name: dev-ingestion-logic-app-callback
+    monitoring_emails: ["<DEV_OPERATIONS_EMAIL>"]
+    permissions_confirmed: false # Graph consent, mailbox scope, and workspace access for the app identity.
+    max_recipients: 500
+  prod:
+    subscription_id: "<PROD_AZURE_SUBSCRIPTION_ID>"
+    resource_group: "<PROD_NOTIFICATION_RESOURCE_GROUP>"
+    location: australiaeast
+    logic_app_name: prod-ingestion-status-notifications
+    sender_mailbox: "<PROD_SENDER_MAILBOX>"
+    entra_security_group_name: "<PROD_ENTRA_SECURITY_GROUP_NAME>"
+    key_vault_name: "<EXISTING_PROD_KEY_VAULT_NAME>"
+    callback_secret_name: prod-ingestion-logic-app-callback
+    monitoring_emails: ["<PROD_OPERATIONS_EMAIL>"]
+    permissions_confirmed: false
+    max_recipients: 500
+environments:
+  dev:
+    app: dev
+    workspace_id: "<DEV_WORKSPACE_ID>"
+    destination_name: dev-ingestion-status
+  prod:
+    app: prod
+    workspace_id: "<PROD_WORKSPACE_ID>"
+    destination_name: prod-ingestion-status

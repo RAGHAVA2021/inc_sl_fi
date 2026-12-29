@@ -1,0 +1,91 @@
+# SHARED source contracts, not environment configuration.
+# All six are intentionally incomplete: no real business schemas/rules were supplied.
+sources:
+  s1:
+    delivery_mode: filename # Exactly one complete Parquet file per source/batch; manifest for multi-file batches.
+    filename_regex: "<S1_FILENAME_REGEX>" # Portable regex: capture the SAME batch identifier across group members.
+    batch_id_group: 1
+    batch_timestamp_format: "<S1_BATCH_TIMESTAMP_FORMAT>" # Python strptime, e.g. %Y%m%d_%H%M%S%z.
+    freshness_seconds: 0 # Supply a positive agreed delivery SLA in seconds.
+    mode: incremental
+    schema_ddl: "<S1_PARQUET_SCHEMA_DDL>"
+    keys: ["<S1_BUSINESS_KEY>"]
+    sequence_by: ["<S1_CHANGE_SEQUENCE>", "<S1_DETERMINISTIC_TIEBREAKER>"]
+    delete_expression: null # e.g. operation = 'D', only if the source supplies deletes.
+    ignore_null_updates: false # Full row images; review partial/null update semantics.
+    select: ["*"]
+    expectations: {}
+    transformations_reviewed: false
+  s2:
+    delivery_mode: filename # Exactly one complete Parquet file per source/batch; manifest for multi-file batches.
+    filename_regex: "<S2_FILENAME_REGEX>" # Portable regex: capture the SAME batch identifier across group members.
+    batch_id_group: 1
+    batch_timestamp_format: "<S2_BATCH_TIMESTAMP_FORMAT>" # Python strptime, e.g. %Y%m%d_%H%M%S%z.
+    freshness_seconds: 0 # Supply a positive agreed delivery SLA in seconds.
+    mode: incremental
+    schema_ddl: "<S2_PARQUET_SCHEMA_DDL>"
+    keys: ["<S2_BUSINESS_KEY>"]
+    sequence_by: ["<S2_CHANGE_SEQUENCE>", "<S2_DETERMINISTIC_TIEBREAKER>"]
+    delete_expression: null
+    ignore_null_updates: false
+    select: ["*"]
+    expectations: {}
+    transformations_reviewed: false
+  s3:
+    delivery_mode: filename # Exactly one complete Parquet file per source/batch; manifest for multi-file batches.
+    filename_regex: "<S3_FILENAME_REGEX>" # Portable regex: capture the SAME batch identifier across group members.
+    batch_id_group: 1
+    batch_timestamp_format: "<S3_BATCH_TIMESTAMP_FORMAT>" # Python strptime, e.g. %Y%m%d_%H%M%S%z.
+    freshness_seconds: 0 # Supply a positive agreed delivery SLA in seconds.
+    mode: append
+    schema_ddl: "<S3_PARQUET_SCHEMA_DDL>"
+    keys: []
+    sequence_by: []
+    event_keys: [] # No business deduplication without a confirmed event contract.
+    select: ["*"]
+    expectations: {}
+    transformations_reviewed: false
+  s4:
+    delivery_mode: filename # Exactly one complete Parquet file per source/batch; manifest for multi-file batches.
+    filename_regex: "<S4_FILENAME_REGEX>" # Portable regex: capture the SAME batch identifier across group members.
+    batch_id_group: 1
+    batch_timestamp_format: "<S4_BATCH_TIMESTAMP_FORMAT>" # Python strptime, e.g. %Y%m%d_%H%M%S%z.
+    freshness_seconds: 0 # Supply a positive agreed delivery SLA in seconds.
+    mode: incremental
+    schema_ddl: "<S4_PARQUET_SCHEMA_DDL>"
+    keys: ["<S4_BUSINESS_KEY>"]
+    sequence_by: ["<S4_CHANGE_SEQUENCE>", "<S4_DETERMINISTIC_TIEBREAKER>"]
+    delete_expression: null
+    ignore_null_updates: false
+    select: ["*"]
+    expectations: {}
+    transformations_reviewed: false
+  s5:
+    delivery_mode: filename # Exactly one complete Parquet file per source/batch; manifest for multi-file batches.
+    filename_regex: "<S5_FILENAME_REGEX>" # Portable regex: capture the SAME batch identifier across group members.
+    batch_id_group: 1
+    batch_timestamp_format: "<S5_BATCH_TIMESTAMP_FORMAT>" # Python strptime, e.g. %Y%m%d_%H%M%S%z.
+    freshness_seconds: 0 # Supply a positive agreed delivery SLA in seconds.
+    mode: incremental
+    schema_ddl: "<S5_PARQUET_SCHEMA_DDL>"
+    keys: ["<S5_BUSINESS_KEY>"]
+    sequence_by: ["<S5_CHANGE_SEQUENCE>", "<S5_DETERMINISTIC_TIEBREAKER>"]
+    delete_expression: null
+    ignore_null_updates: false
+    select: ["*"]
+    expectations: {}
+    transformations_reviewed: false
+  s6:
+    delivery_mode: filename # Exactly one complete Parquet file per source/batch; manifest for multi-file batches.
+    filename_regex: "<S6_FILENAME_REGEX>" # Portable regex: capture the SAME batch identifier across group members.
+    batch_id_group: 1
+    batch_timestamp_format: "<S6_BATCH_TIMESTAMP_FORMAT>" # Python strptime, e.g. %Y%m%d_%H%M%S%z.
+    freshness_seconds: 0 # Supply a positive agreed delivery SLA in seconds.
+    mode: snapshot
+    schema_ddl: "<S6_PARQUET_SCHEMA_DDL>"
+    keys: []
+    sequence_by: []
+    empty_snapshot_policy: reject
+    select: ["*"]
+    expectations: {}
+    transformations_reviewed: false

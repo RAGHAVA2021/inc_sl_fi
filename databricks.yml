@@ -1,0 +1,13 @@
+# First run: python scripts/render_bundle.py --environment dev
+bundle:
+  name: inc_sl_file_ingestion
+include:
+  - generated/*.yml
+sync:
+  include:
+    - src/**
+    - sql/**
+    - generated/runtime.json
+  exclude:
+    - tests/**
+    - .github/**

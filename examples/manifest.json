@@ -1,0 +1,9 @@
+{
+  "source": "s4",
+  "batch_id": "20261229_0900",
+  "batch_version": 20261228220000,
+  "complete": true,
+  "files": [
+    {"path": "2026/12/29/source_20261229_090000.parquet", "size_bytes": 12345}
+  ]
+}
